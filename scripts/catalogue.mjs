@@ -3,6 +3,11 @@ import { readFile, rename, writeFile } from 'node:fs/promises';
 const owner = 'Voccccc';
 const output = new URL('../catalogue/projects.json', import.meta.url);
 const overrides = JSON.parse(await readFile(new URL('../catalogue/overrides.json', import.meta.url)));
+const topicCategories = new Map([
+  ['syndicate-chess', 'chess'],
+  ['syndicate-ps2', 'ps2'],
+  ['syndicate-misc', 'misc']
+]);
 const headers = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
 if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 
@@ -41,13 +46,21 @@ for (const repo of repositories) {
   const override = Object.hasOwn(overrides, repo.name) ? overrides[repo.name] : {};
   if (repo.private || repo.visibility !== 'public' || repo.fork || repo.size === 0 || override.exclude ||
       repo.owner.login.toLowerCase() !== owner.toLowerCase() ||
-      [owner.toLowerCase(), `${owner.toLowerCase()}.github.io`, '.github'].includes(repo.name.toLowerCase())) continue;
+      [owner.toLowerCase(), `${owner.toLowerCase()}.github.io`, '.github', 'syndicate-systems'].includes(repo.name.toLowerCase())) continue;
   const path = `/repos/${owner}/${encodeURIComponent(repo.name)}`;
-  const [readme, files] = await Promise.all([
-    github(`${path}/readme`, 'application/vnd.github.raw+json', true),
-    github(`${path}/contents`)
-  ]);
-  const category = override.category ?? classify(repo, readme, files);
+  const topicMatches = (repo.topics ?? []).filter(topic => topicCategories.has(topic));
+  let category = override.category;
+  if (!category && topicMatches.length === 1) category = topicCategories.get(topicMatches[0]);
+  if (!category && topicMatches.length > 1) {
+    console.warn(`${repo.name} has multiple Syndicate category topics. Using repository contents to classify it.`);
+  }
+  if (!category) {
+    const [readme, files] = await Promise.all([
+      github(`${path}/readme`, 'application/vnd.github.raw+json', true),
+      github(`${path}/contents`)
+    ]);
+    category = classify(repo, readme, files);
+  }
   const description = override.description ?? repo.description;
   if (!category || !description) {
     console.log(`Skipped ${repo.name}: add a category and description override to include it.`);

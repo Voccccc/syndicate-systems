@@ -62,19 +62,22 @@ test('PET program boots and owns graphics, menus, cursor selection, and back key
   assert.equal(column(machine, 14, 2), 178);
   press(machine, 'Enter');
   assert.equal(line(machine, 4), 'PS2 UTILITIES');
-  press(machine, '1');
-  assert.equal(line(machine, 4), 'TXR0-SAVE-EDITOR');
-  assert.equal(line(machine, 16), 'NO PUBLISHED GITHUB RELEASE');
-  assert.equal(machine.hitKeys[20], 0);
-  press(machine, 'Backspace');
-  assert.equal(line(machine, 4), 'PS2 UTILITIES');
+  if (projects.some(project => project.category === 'ps2')) {
+    press(machine, '1');
+    assert.match(line(machine, 19), /OPEN SOURCE REPOSITORY/);
+    press(machine, 'Backspace');
+    assert.equal(line(machine, 4), 'PS2 UTILITIES');
+  }
   machine.press(0xc2); // Shifted PETSCII B
   assert.equal(machine.run(40_000), true);
   assert.equal(line(machine, 10), 'MAIN MENU');
   press(machine, '3');
-  assert.equal(line(machine, 10), 'NO PRODUCTS FILED IN THIS DIVISION.');
-  press(machine, 'Enter');
   assert.equal(line(machine, 4), 'MISCELLANEOUS PROJECTS');
+  if (!projects.some(project => project.category === 'misc')) {
+    assert.equal(line(machine, 10), 'NO PRODUCTS FILED IN THIS DIVISION.');
+    press(machine, 'Enter');
+    assert.equal(line(machine, 4), 'MISCELLANEOUS PROJECTS');
+  }
   press(machine, 'h');
   press(machine, '5');
   assert.equal(line(machine, 4), 'CORPORATE INFORMATION');
@@ -82,30 +85,43 @@ test('PET program boots and owns graphics, menus, cursor selection, and back key
   assert.equal(line(machine, 16), 'S32 GE / SUPER 32 GROOVY EDITION');
 });
 
-test('product records and the profile send numeric archive requests through the bridge', () => {
+test('the profile sends a numeric archive request through the bridge', () => {
   const requests = [];
   const machine = boot(id => requests.push(githubLink(links, id)));
-  press(machine, '1');
-  assert.equal(line(machine, 4), 'CHESS ENGINES');
-  press(machine, '1');
-  const neoBlue = projects.find(project => project.name === 'NeoBlue');
-  assert.equal(line(machine, 16), `RELEASE ${neoBlue.release.tag.toUpperCase()}`);
-  press(machine, '1');
-  press(machine, '2');
-  assert.match(line(machine, 23), /ARCHIVE LINK SENT/);
-  press(machine, 'b');
-  press(machine, '2');
-  assert.equal(line(machine, 4), 'NEOSTELLA');
-  const neoStella = projects.find(project => project.name === 'NeoStella');
-  assert.equal(line(machine, 16), `RELEASE ${neoStella.release.tag.toUpperCase()}`);
-  press(machine, 'h');
   press(machine, '4');
   press(machine, 'Enter');
-  assert.deepEqual(requests, [
-    'https://github.com/Voccccc/NeoBlue',
-    `https://github.com/Voccccc/NeoBlue/releases/download/${neoBlue.release.tag}/${neoBlue.release.asset}`,
-    'https://github.com/Voccccc'
-  ]);
+  assert.deepEqual(requests, ['https://github.com/Voccccc']);
+});
+
+test('generated product records open the matching source and release', () => {
+  const categories = ['chess', 'ps2', 'misc'];
+  const requests = [];
+  const machine = boot(id => requests.push(githubLink(links, id)));
+  for (const [index, category] of categories.entries()) {
+    const entries = projects.filter(project => project.category === category);
+    if (!entries.length) continue;
+    const project = entries.find(entry => entry.release) ?? entries[0];
+    const slot = entries.indexOf(project);
+    press(machine, String(index + 1));
+    for (let page = 0; page < Math.floor(slot / 5); page++) press(machine, 'ArrowRight');
+    press(machine, String(slot % 5 + 1));
+    const source = `https://github.com/Voccccc/${project.name}`;
+    press(machine, '1');
+    assert.equal(requests.pop(), source);
+    assert.match(line(machine, 23), /ARCHIVE LINK SENT/);
+    const release = project.release;
+    if (release) {
+      assert.match(line(machine, 16), release.preview ? /^PREVIEW / : /^RELEASE /);
+      press(machine, '2');
+      const tag = encodeURIComponent(release.tag);
+      const path = release.asset ? `download/${tag}/${encodeURIComponent(release.asset)}` : `tag/${tag}`;
+      assert.equal(requests.pop(), `${source}/releases/${path}`);
+    } else {
+      assert.equal(line(machine, 16), 'NO PUBLISHED GITHUB RELEASE');
+      assert.equal(machine.hitKeys[20], 0);
+    }
+    press(machine, 'h');
+  }
 });
 
 test('a missing bridge keeps navigation working and reports the offline link', () => {

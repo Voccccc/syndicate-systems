@@ -2,6 +2,8 @@ name: Build and deploy the PET catalogue
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 09 * * *'
   workflow_dispatch:
 
 permissions:
@@ -24,6 +26,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Refresh public catalogue from GitHub
+        run: npm run refresh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: sudo apt-get update && sudo apt-get install -y cc65
       - run: npm run build && npm test
       - uses: actions/configure-pages@v5

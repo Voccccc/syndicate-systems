@@ -13,7 +13,7 @@ const corporateCopy = 'Not a real corporation. My personal portfolio website. Ye
 const links = [null, profile];
 const products = projects.map(project => {
   const { name, category, description, release } = project;
-  if (!/^[\w.-]{1,34}$/.test(name) || name === '.' || name === '..' ||
+  if (!/^[\w.-]{1,100}$/.test(name) || name === '.' || name === '..' ||
       !categories.some(([id]) => id === category) || !description?.trim()) {
     throw new Error(`Invalid project record: ${JSON.stringify(project)}`);
   }
@@ -55,6 +55,10 @@ function wrap(text, width = 36) {
     else lines.push(word);
   }
   return lines;
+}
+
+function clip(text, width) {
+  return text.length > width ? text.slice(0, width - 3).trimEnd() + '...' : text;
 }
 
 const pages = [];
@@ -110,7 +114,7 @@ for (const [category, label] of categories) {
     catalogue.put(6, `PRODUCT REGISTER           ${index + 1}/${count}`);
     catalogue.rule(7);
     entries.slice(index * perPage, (index + 1) * perPage).forEach((project, slot) => {
-      catalogue.option(9 + 2 * slot, String(slot + 1), project.name.slice(0, 33), project.screen);
+      catalogue.option(9 + 2 * slot, String(slot + 1), clip(display(project.name), 33), project.screen);
       productBack.set(project.screen, id);
     });
     if (!entries.length) catalogue.put(10, 'NO PRODUCTS FILED IN THIS DIVISION.');
@@ -121,13 +125,13 @@ for (const [category, label] of categories) {
 }
 
 for (const project of products) {
-  const sheet = page(project.screen, project.name);
+  const sheet = page(project.screen, clip(display(project.name), 36));
   const label = categories.find(([id]) => id === project.category)[1];
   sheet.put(6, label);
   sheet.rule(7);
   const description = wrap(project.description);
-  if (description.length > 6) throw new Error(`PET description exceeds six lines: ${project.name}`);
-  description.forEach((line, index) => sheet.put(9 + index, line));
+  if (description.length > 6) description[5] = description[5].slice(0, 33).trimEnd() + '...';
+  description.slice(0, 6).forEach((line, index) => sheet.put(9 + index, line));
   const release = project.release;
   const version = release ? `${release.preview ? 'PREVIEW' : 'RELEASE'} ${display(release.tag)}` : 'NO PUBLISHED GITHUB RELEASE';
   wrap(version).slice(0, 2).forEach((line, index) => sheet.put(16 + index, line));

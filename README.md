@@ -29,6 +29,16 @@ The editable manifest is [catalogue/projects.json](catalogue/projects.json). Run
 
 Use [catalogue/overrides.json](catalogue/overrides.json) to persist editorial choices through refreshes. A repository name can map to `category` (`chess`, `ps2`, or `misc`), `description`, and/or `exclude: true`. Review automated classification when a project is newly added or its purpose changes. An optional `GITHUB_TOKEN` raises the API rate limit. The refresh replaces the snapshot only after the complete fetch succeeds. Visitors read bundled files and can browse every catalogue screen without the GitHub API.
 
+To categorize a public repository automatically, add one of these topics in its GitHub **About** settings.
+
+| GitHub topic | Portfolio category |
+| --- | --- |
+| `syndicate-chess` | Chess Engines |
+| `syndicate-ps2` | PS2 Utilities |
+| `syndicate-misc` | Miscellaneous Projects |
+
+A category override takes precedence. The refresh uses repository contents when no category topic is present or when several are present. Each listing also needs a GitHub description or description override. [Adding GitHub topics](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/classifying-your-repository-with-topics)
+
 The starting snapshot covers NeoBlue, NeoStella and TXR0-Save-Editor. The first two are UCI chess engines. TXR0-Save-Editor is a PS2 save utility. Miscellaneous is empty in this snapshot. Read the upstream evidence in the respective repositories. [NeoBlue](https://github.com/Voccccc/NeoBlue) · [NeoStella](https://github.com/Voccccc/NeoStella) · [TXR0-Save-Editor](https://github.com/Voccccc/TXR0-Save-Editor)
 
 ## PET hardware and VICE
@@ -70,4 +80,4 @@ The browser bus implements 32 KB RAM, the PET’s 1,000 visible screen bytes at 
 
 ## Deploy to GitHub Pages
 
-Push this workspace to the destination repository’s `main` branch. In **Settings → Pages**, set **Source** to **GitHub Actions**, then run the included **Build and deploy the PET catalogue** workflow. The workflow builds and tests the checked-in snapshot and publishes only `site/`. Relative asset URLs support deployment under a repository path. No API credentials or backend are required at runtime.
+Set **Settings → Pages → Source** to **GitHub Actions**. The **Build and deploy the PET catalogue** workflow runs daily at 09:23 UTC, on pushes to `main`, and on manual dispatch. It refreshes public repository metadata in the runner, applies the checked-in overrides, and builds and tests the PRG and HTML directory from the same snapshot before publishing `site/`. The checked-in snapshot remains available for local builds. A failed refresh or build leaves the last successful deployment live. GitHub disables scheduled workflows in public repositories after 60 days without repository activity. [GitHub Actions scheduling](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
