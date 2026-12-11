@@ -1,0 +1,11 @@
+{
+  "name": "syndicate-systems",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "refresh": "node scripts/catalogue.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/pet.test.mjs"
+  }
+}

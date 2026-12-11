@@ -1,0 +1,4 @@
+.tooling/
+*.tmp
+*.tmp.json
+*.tmp.html

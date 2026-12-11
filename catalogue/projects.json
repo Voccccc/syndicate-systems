@@ -1,0 +1,29 @@
+{
+  "owner": "Voccccc",
+  "projects": [
+    {
+      "name": "NeoBlue",
+      "category": "chess",
+      "description": "Standalone UCI chess engine reconstructing IBM's 1997 Deep Blue match system from public evidence.",
+      "release": {
+        "tag": "v2.1.1",
+        "asset": "NeoBlue-2.1.1-windows-x64.zip"
+      }
+    },
+    {
+      "name": "NeoStella",
+      "category": "chess",
+      "description": "Atari Video Chess through UCI, with emulated 6507 and native C++17 backends. Requires a matching cartridge ROM.",
+      "release": {
+        "tag": "v0.2.1",
+        "asset": "NeoStella-v0.2.1-windows-x86_64.zip"
+      }
+    },
+    {
+      "name": "TXR0-Save-Editor",
+      "category": "ps2",
+      "description": "Python/Tkinter save editor for North American Tokyo Xtreme Racer Zero. Supports specific SD2PSX and PCSX2 memory card layouts.",
+      "release": null
+    }
+  ]
+}

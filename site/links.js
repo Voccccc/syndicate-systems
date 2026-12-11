@@ -1,0 +1,2 @@
+// Generated from catalogue/projects.json.
+export default [null,"https://github.com/Voccccc","https://github.com/Voccccc/NeoBlue","https://github.com/Voccccc/NeoBlue/releases/download/v2.1.1/NeoBlue-2.1.1-windows-x64.zip","https://github.com/Voccccc/NeoStella","https://github.com/Voccccc/NeoStella/releases/download/v0.2.1/NeoStella-v0.2.1-windows-x86_64.zip","https://github.com/Voccccc/TXR0-Save-Editor"];
