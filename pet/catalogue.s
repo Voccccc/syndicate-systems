@@ -250,18 +250,47 @@ next_action:
 
 toggle_cursor:
     lda selectable
-    beq :+
+    beq cursor_done
     ldx selection
     ldy action_rows,x
+    jsr row_address
+    ldy #37
+invert_row:
+    lda (dest_ptr),y
+    eor #$80
+    sta (dest_ptr),y
+    dey
+    bpl invert_row
+    ldy action_rows,x
+    cpy #23
+    beq cursor_done
+    dey
+    jsr row_address
+    lda #121
+    jsr toggle_edge
+    ldy action_rows,x
+    cpy #21
+    beq cursor_done
+    iny
+    jsr row_address
+    lda #119
+toggle_edge:
+    ldy #37
+    cmp (dest_ptr),y
+    bne fill_edge
+    lda #' '
+fill_edge:
+    sta (dest_ptr),y
+    dey
+    bpl fill_edge
+cursor_done:
+    rts
+
+row_address:
     lda row_lo,y
     sta dest_ptr
     lda row_hi,y
     sta dest_ptr+1
-    ldy #0
-    lda (dest_ptr),y
-    eor #$80
-    sta (dest_ptr),y
-:
     rts
 
 advance_data:
@@ -275,11 +304,11 @@ advance_data:
 
 row_lo:
     .repeat 25, row
-    .byte <(SCREEN + row * 40 + 2)
+    .byte <(SCREEN + row * 40 + 1)
     .endrepeat
 row_hi:
     .repeat 25, row
-    .byte >(SCREEN + row * 40 + 2)
+    .byte >(SCREEN + row * 40 + 1)
     .endrepeat
 
 ; Assemble uppercase screen codes, rather than PETSCII output codes.

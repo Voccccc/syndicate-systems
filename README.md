@@ -15,13 +15,13 @@ To rebuild, install [cc65](https://cc65.github.io/) and put `ca65` and `ld65` on
 
 ## Operating the terminal
 
-- Press Power to start from a blank screen. The browser types `LOAD "SYNDICATE",8` and `RUN` into the emulated terminal. The native splash screen then introduces the catalogue. Press Power again to switch off and reset the session.
+- The S32 GE starts automatically with a short native splash. Cycle Power to watch the browser type `LOAD "SYNDICATE",8` and `RUN` into the emulated terminal at the original pace. Reduced motion skips the delays.
 - Press a displayed number or tap an on-screen entry. The physical keypad and the expandable keyboard send the corresponding PET key codes.
 - Use Up/Down and Enter to select. On multi-page lists, use Left/Right or P/N. Press B, Delete on PET hardware, or Escape in the browser to go back. H returns to the main menu.
 - Select a source or release action to open its GitHub destination. If the browser blocks the tab, follow the link under the terminal.
-- Enable CRT effects at the operator panel. The browser remembers the setting when local storage is available.
+- Toggle CRT effects at the operator panel. They start enabled and the browser remembers the setting when local storage is available.
 
-The site prefers locally installed ITC Avant Garde Gothic for headings and Frutiger for secondary type. Where those fonts are unavailable, the browser uses the configured system fallbacks. Consistent rendering across visitors requires a licensed webfont kit. [ITC Avant Garde Gothic licensing](https://www.myfonts.com/collections/avant-garde-gothic-font-itc) · [Frutiger licensing](https://www.myfonts.com/collections/frutiger-tr-font-linotype)
+The site prefers locally installed ITC Avant Garde Gothic for headings and Frutiger for secondary type. Headings fall back to the bundled [League Spartan](https://fontsource.org/fonts/league-spartan) Latin 700 WOFF2 under the [SIL Open Font License](site/assets/league-spartan-OFL.txt). Secondary text falls back to system fonts. [ITC Avant Garde Gothic licensing](https://www.myfonts.com/collections/avant-garde-gothic-font-itc) · [Frutiger licensing](https://www.myfonts.com/collections/frutiger-tr-font-linotype)
 
 ## Update the catalogue
 

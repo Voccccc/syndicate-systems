@@ -86,7 +86,7 @@ function page(id, title, footer = 'B BACK   H INDEX   RETURN SELECT') {
   return { put, rule, option, back, actions };
 }
 
-const home = page('home', '', 'SELECT 1-5   OR USE CURSOR KEYS');
+const home = page('home', '', '1-5 SELECT            RETURN TO OPEN');
 [
   '  ■■■■■■■',
   ' ■■',
@@ -96,12 +96,13 @@ const home = page('home', '', 'SELECT 1-5   OR USE CURSOR KEYS');
 ].forEach((line, index) => home.put(4 + index, line));
 home.put(4, 'SYNDICATE SYSTEMS', 12);
 home.put(6, 'ENGINEERING ASYMMETRY', 12);
-home.put(7, 'SOFTWARE PRODUCT CATALOGUE', 12);
+home.put(8, 'SOFTWARE CATALOGUE', 12);
 home.rule(9);
 home.put(10, 'MAIN MENU');
 categories.forEach(([id, label], index) => home.option(12 + index * 2, String(index + 1), label, `${id}_0`));
 home.option(18, '4', 'GitHub Source Archives', 'archives');
 home.option(20, '5', 'Corporate Information', 'corporate');
+for (const action of home.actions) home.put(action.row, '>', 37);
 
 const perPage = 5;
 const productBack = new Map();
@@ -119,7 +120,7 @@ for (const [category, label] of categories) {
     });
     if (!entries.length) catalogue.put(10, 'NO PRODUCTS FILED IN THIS DIVISION.');
     if (index > 0) catalogue.option(19, 'P', 'Previous page', `${category}_${index - 1}`);
-    if (index + 1 < count) catalogue.option(20, 'N', 'Next page', `${category}_${index + 1}`);
+    if (index + 1 < count) catalogue.option(21, 'N', 'Next page', `${category}_${index + 1}`);
     catalogue.back('home');
   }
 }
@@ -136,7 +137,7 @@ for (const project of products) {
   const version = release ? `${release.preview ? 'PREVIEW' : 'RELEASE'} ${display(release.tag)}` : 'NO PUBLISHED GITHUB RELEASE';
   wrap(version).slice(0, 2).forEach((line, index) => sheet.put(16 + index, line));
   sheet.option(19, '1', 'Open source repository', project.sourceId, true);
-  if (release) sheet.option(20, '2', project.download ? 'Download release' : 'Open release notes', project.releaseId, true);
+  if (release) sheet.option(21, '2', project.download ? 'Download release' : 'Open release notes', project.releaseId, true);
   sheet.back(productBack.get(project.screen));
 }
 
@@ -174,8 +175,7 @@ boot.put(3, 'SYNDICATE SYSTEMS', 11);
   '                   ####',
   '                   ###',
   ' #####################',
-  ' ####################',
-  '###################'
+  '####################'
 ].forEach((line, index) => boot.put(4 + index, line.replaceAll('#', '■'), 8));
 boot.put(20, 'S32 GE', 17);
 boot.put(21, 'SUPER 32 GROOVY EDITION', 8);

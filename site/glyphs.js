@@ -33,13 +33,15 @@ for (const [index, data] of [
   tiles[index].set(data.match(/../g).map(row => parseInt(row, 16) << 2));
 }
 tiles[64][3] = 255;
+tiles[119].fill(255, 0, 2);
+tiles[121].fill(255, 5);
 
 export function phosphor(canvas) {
   const context = canvas.getContext('2d', { alpha: false });
   const image = context.createImageData(320, 200);
-  const lit = [161, 232, 161];
-  const dark = [12, 30, 21];
-  return screen => {
+  const lit = [163, 255, 155];
+  const dark = [9, 30, 19];
+  return (screen, crt) => {
     for (let index = 0; index < screen.length; index++) {
       const value = screen[index];
       const tile = tiles[value & 127];
@@ -56,5 +58,13 @@ export function phosphor(canvas) {
       }
     }
     context.putImageData(image, 0, 0);
+    if (crt && 'filter' in context) {
+      context.save();
+      context.filter = 'blur(1px)';
+      context.globalCompositeOperation = 'screen';
+      context.globalAlpha = 0.3;
+      context.drawImage(canvas, 0, 0);
+      context.restore();
+    }
   };
 }

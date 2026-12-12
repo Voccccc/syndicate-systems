@@ -34,7 +34,7 @@ function openArchive(id) {
 
 function draw() {
   if (!machine.dirty) return;
-  paint(machine.screen);
+  paint(machine.screen, terminal.classList.contains('crt'));
   machine.dirty = false;
 }
 
@@ -48,13 +48,13 @@ function tick(now) {
   else lastFrame = 0;
 }
 
-function press(code) {
+function press(code, repaint = true) {
   if (!machine || !code) return;
   machine.press(code);
   // A normal PET input uses only a small fraction of this budget. Keeping the
   // first slice synchronous also keeps archive requests in the user gesture.
   const idle = machine.run(CLOCK_HZ / 60 | 0);
-  draw();
+  if (repaint) draw();
   if (!idle && !frame) frame = requestAnimationFrame(tick);
 }
 
@@ -81,7 +81,7 @@ document.querySelectorAll('[data-key]').forEach(button => {
 function screenPosition(event) {
   const box = canvas.getBoundingClientRect();
   return {
-    row: Math.floor((event.clientY - box.top) * 25 / box.height),
+    row: (event.clientY - box.top) * 25 / box.height,
     column: Math.floor((event.clientX - box.left) * 40 / box.width)
   };
 }
@@ -89,8 +89,10 @@ function screenPosition(event) {
 function pointerKey(event) {
   if (!ready) return 0;
   const { row, column } = screenPosition(event);
-  if (column < 2 || column > 37) return 0;
-  return machine.hitKeys[row] ?? 0;
+  if (column < 1 || column > 38) return 0;
+  const line = Math.floor(row);
+  const nearest = row - line < .5 ? line - 1 : line + 1;
+  return machine.hitKeys[line] || machine.hitKeys[nearest] || 0;
 }
 
 canvas.addEventListener('pointermove', event => {
@@ -104,8 +106,9 @@ canvas.addEventListener('click', event => {
 function setCrt(enabled) {
   terminal.classList.toggle('crt', enabled);
   crt.setAttribute('aria-pressed', String(enabled));
+  if (machine) paint(machine.screen, enabled);
 }
-try { setCrt(localStorage.getItem('syndicate-crt') === 'on'); } catch { setCrt(false); }
+try { setCrt(localStorage.getItem('syndicate-crt') !== 'off'); } catch { setCrt(true); }
 crt.addEventListener('click', () => {
   const enabled = crt.getAttribute('aria-pressed') !== 'true';
   setCrt(enabled);
@@ -161,7 +164,7 @@ async function readBinary(name, signal) {
   return new Uint8Array(await response.arrayBuffer());
 }
 
-async function powerOn() {
+async function powerOn(initial = false) {
   powerCycle = new AbortController();
   const { signal } = powerCycle;
   power.setAttribute('aria-pressed', 'true');
@@ -175,16 +178,19 @@ async function powerOn() {
     machine = new Pet(prg, openArchive, firmware);
     terminal.classList.add('powered');
     tick(performance.now());
-    await pause(340);
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const quickBoot = initial || reducedMotion;
+    if (!quickBoot) await pause(340);
     for (const command of bootCommands) {
       for (const key of command + '\r') {
         signal.throwIfAborted();
-        press(key.charCodeAt(0));
-        await pause(55);
+        press(key.charCodeAt(0), !quickBoot);
+        if (!quickBoot) await pause(55);
       }
-      await pause(280);
+      if (!quickBoot) await pause(280);
     }
-    await pause(1450);
+    draw();
+    if (!reducedMotion) await pause(initial ? 600 : 1450);
     signal.throwIfAborted();
     press(keyCode('Enter'));
     setStatus('Online', true);
@@ -200,4 +206,4 @@ power.addEventListener('click', () => {
   if (powerCycle) powerOff();
   else void powerOn();
 });
-powerOff();
+void powerOn(true);

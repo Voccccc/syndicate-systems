@@ -56,9 +56,13 @@ test('PET program boots and owns graphics, menus, cursor selection, and back key
   assert.match(line(machine, 4), /SYNDICATE SYSTEMS/);
   assert.equal(column(machine, 4, 4), 160); // Reversed space forms the native mark.
   assert.equal(column(machine, 12, 2), 177); // Selected item 1 is reversed.
+  assert.equal(column(machine, 11, 1), 121);
+  assert.equal(column(machine, 13, 38), 119);
   assert.deepEqual([12, 14, 16, 18, 20].map(row => machine.hitKeys[row]), [49, 50, 51, 52, 53]);
   press(machine, 'ArrowDown');
   assert.equal(column(machine, 12, 2), 49);
+  assert.equal(column(machine, 11, 1), 32);
+  assert.equal(column(machine, 13, 38), 121);
   assert.equal(column(machine, 14, 2), 178);
   press(machine, 'Enter');
   assert.equal(line(machine, 4), 'PS2 UTILITIES');
@@ -111,6 +115,9 @@ test('generated product records open the matching source and release', () => {
     assert.match(line(machine, 23), /ARCHIVE LINK SENT/);
     const release = project.release;
     if (release) {
+      assert.equal(machine.hitKeys[21], 50);
+      press(machine, 'ArrowDown');
+      assert.equal(column(machine, 22, 2), 64);
       assert.match(line(machine, 16), release.preview ? /^PREVIEW / : /^RELEASE /);
       press(machine, '2');
       const tag = encodeURIComponent(release.tag);
@@ -118,7 +125,7 @@ test('generated product records open the matching source and release', () => {
       assert.equal(requests.pop(), `${source}/releases/${path}`);
     } else {
       assert.equal(line(machine, 16), 'NO PUBLISHED GITHUB RELEASE');
-      assert.equal(machine.hitKeys[20], 0);
+      assert.equal(machine.hitKeys[21], 0);
     }
     press(machine, 'h');
   }

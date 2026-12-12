@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#e9e3d4">
+  <meta name="theme-color" content="#f4efdf">
   <meta name="description" content="Syndicate Systems presents the public projects of Voccccc in a native Commodore PET software catalogue.">
   <title>Syndicate Systems · Software Catalogue</title>
   <link rel="icon" href="assets/syndicate.png" type="image/png">
@@ -18,19 +18,13 @@
       <span><strong>Syndicate Systems</strong><small>Engineering Asymmetry</small></span>
     </a>
     <nav aria-label="Catalogue resources">
-      <a href="directory.html">Project directory</a>
-      <a href="syndicate.prg" download>Download .PRG <span aria-hidden="true">↓</span></a>
+      <a href="directory.html"><span class="folder-icon" aria-hidden="true"></span>Project directory</a>
+      <a href="syndicate.prg" download><span class="download-icon" aria-hidden="true"></span>Download .PRG</a>
     </nav>
   </header>
 
   <main class="wrap">
-    <section class="introduction" aria-labelledby="catalogue-title">
-      <div>
-        <p class="eyebrow"><span></span> Product reference library</p>
-        <h1 id="catalogue-title">Software Catalogue</h1>
-      </div>
-      <div class="issue"><strong>S32 GE</strong><span>SUPER 32 GROOVY EDITION</span></div>
-    </section>
+    <h1>Software Catalogue</h1>
 
     <section id="terminal" class="terminal" aria-label="S32 GE Super 32 Groovy Edition terminal">
       <div class="monitor">
@@ -42,35 +36,37 @@
           </div>
         </div>
         <div class="monitor-label">
-          <span><b>S32 GE</b> <span class="monitor-description">DATA TERMINAL</span></span>
+          <span class="badge"><b>S32 GE</b> <span class="monitor-description">Super 32 Groovy Edition</span></span>
           <span class="signal" role="status" id="connection">Powered off</span>
         </div>
       </div>
 
       <aside class="console" aria-label="PET controls">
-        <div class="serial"><span>OPERATOR PANEL</span><button id="power" type="button" aria-pressed="false"><span class="power-symbol" aria-hidden="true"></span> Power</button></div>
-        <div class="navigation">
-          <button class="key nav-key" type="button" data-key="ArrowLeft" aria-label="Previous page">◀</button>
-          <button class="key nav-key" type="button" data-key="ArrowUp" aria-label="Move selection up">▲</button>
-          <button class="key nav-key" type="button" data-key="ArrowDown" aria-label="Move selection down">▼</button>
-          <button class="key nav-key" type="button" data-key="ArrowRight" aria-label="Next page">▶</button>
-        </div>
-        <div class="keypad" aria-label="Numeric keypad">
-          <button class="key" type="button" data-key="1">1</button>
-          <button class="key" type="button" data-key="2">2</button>
-          <button class="key" type="button" data-key="3">3</button>
-          <button class="key" type="button" data-key="4">4</button>
-          <button class="key" type="button" data-key="5">5</button>
-          <button class="key" type="button" data-key="6">6</button>
-          <button class="key" type="button" data-key="7">7</button>
-          <button class="key" type="button" data-key="8">8</button>
-          <button class="key" type="button" data-key="9">9</button>
-          <button class="key key-back" type="button" data-key="Backspace">Back</button>
-          <button class="key" type="button" data-key="0">0</button>
-          <button class="key key-enter" type="button" data-key="Enter">Enter</button>
+        <div class="serial"><span>Operator panel</span><button id="power" type="button" aria-pressed="false"><span class="power-symbol" aria-hidden="true"></span> Power</button></div>
+        <div class="key-bed">
+          <div class="navigation">
+            <button class="key nav-key" type="button" data-key="ArrowLeft" aria-label="Previous page">◀</button>
+            <button class="key nav-key" type="button" data-key="ArrowUp" aria-label="Move selection up">▲</button>
+            <button class="key nav-key" type="button" data-key="ArrowDown" aria-label="Move selection down">▼</button>
+            <button class="key nav-key" type="button" data-key="ArrowRight" aria-label="Next page">▶</button>
+          </div>
+          <div class="keypad" aria-label="Numeric keypad">
+            <button class="key" type="button" data-key="1">1</button>
+            <button class="key" type="button" data-key="2">2</button>
+            <button class="key" type="button" data-key="3">3</button>
+            <button class="key" type="button" data-key="4">4</button>
+            <button class="key" type="button" data-key="5">5</button>
+            <button class="key" type="button" data-key="6">6</button>
+            <button class="key" type="button" data-key="7">7</button>
+            <button class="key" type="button" data-key="8">8</button>
+            <button class="key" type="button" data-key="9">9</button>
+            <button class="key key-back" type="button" data-key="Backspace">Back</button>
+            <button class="key" type="button" data-key="0">0</button>
+            <button class="key key-enter" type="button" data-key="Enter">Enter</button>
+          </div>
         </div>
         <details class="keyboard">
-          <summary>Full keyboard</summary>
+          <summary><span aria-hidden="true" class="keyboard-icon"></span>Full keyboard</summary>
           <div id="letters" aria-label="Letter keys"></div>
         </details>
         <div class="panel-options">
@@ -83,7 +79,7 @@
     <p id="boot-error" class="notice" role="status" hidden>The terminal could not start. <a href="directory.html">Browse the project directory</a>.</p>
     <noscript><p class="notice">Enable JavaScript to run the PET, or <a href="directory.html">browse the project directory</a>.</p></noscript>
     <div class="under-terminal">
-      <p id="input-help">Press <kbd>Power</kbd> to begin. Tap a menu entry or use <kbd>1</kbd>–<kbd>5</kbd>, cursor keys and <kbd>Enter</kbd>. <kbd>Esc</kbd> goes back.</p>
+      <p id="input-help">Tap a menu entry or use <kbd>1</kbd>–<kbd>5</kbd> to select, <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open and <kbd>Esc</kbd> to go back.</p>
       <p class="hardware">MOS 6502 <span>·</span> 1 MHz <span>·</span> 32 KB <span>·</span> 40 × 25</p>
     </div>
   </main>
