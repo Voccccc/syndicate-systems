@@ -44,11 +44,13 @@ const repositories = await list(`/users/${owner}/repos?type=owner`);
 const projects = [];
 for (const repo of repositories) {
   const override = Object.hasOwn(overrides, repo.name) ? overrides[repo.name] : {};
-  if (repo.private || repo.visibility !== 'public' || repo.fork || repo.size === 0 || override.exclude ||
+  if (repo.private || repo.visibility !== 'public' || repo.fork || override.exclude ||
       repo.owner.login.toLowerCase() !== owner.toLowerCase() ||
       [owner.toLowerCase(), `${owner.toLowerCase()}.github.io`, '.github', 'syndicate-systems'].includes(repo.name.toLowerCase())) continue;
   const path = `/repos/${owner}/${encodeURIComponent(repo.name)}`;
   const topicMatches = (repo.topics ?? []).filter(topic => topicCategories.has(topic));
+  // GitHub can report zero size for a populated new repository.
+  if (repo.size === 0 && (!topicMatches.length || !(await github(`${path}/contents`, headers.Accept, true))?.length)) continue;
   let category = override.category;
   if (!category && topicMatches.length === 1) category = topicCategories.get(topicMatches[0]);
   if (!category && topicMatches.length > 1) {
