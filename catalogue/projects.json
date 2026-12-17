@@ -2,12 +2,22 @@
   "owner": "Voccccc",
   "projects": [
     {
+      "name": "Lilium",
+      "category": "misc",
+      "description": "Lightweight native Windows music player with WASAPI Pure playback, local libraries and Lilium Acoustics",
+      "release": {
+        "tag": "v0.2.0-alpha.6",
+        "preview": true,
+        "asset": "Lilium-win64.zip"
+      }
+    },
+    {
       "name": "NeoBlue",
       "category": "chess",
       "description": "Standalone UCI chess engine reconstructing IBM's 1997 Deep Blue match system from public evidence.",
       "release": {
-        "tag": "v2.1.1",
-        "asset": "NeoBlue-2.1.1-windows-x64.zip"
+        "tag": "v2.2.0",
+        "asset": "NeoBlue-2.2.0-windows-x64.zip"
       }
     },
     {
